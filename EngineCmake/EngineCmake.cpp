@@ -50,6 +50,10 @@ void Engine::Initialize()
     platform = CreatePlatform();
     platform->Initialize(titlWindow, width, height);
 
+    platform->SetResizeCallback([this](int width, int height) {
+        HandleResize(width, height);
+        });
+
     pRenderer = std::make_unique<Renderer>(platform.get());
     pRenderer->init();
 
@@ -73,12 +77,16 @@ void Engine::Render()
         return;
 
     pApplicat->update();
+
     pRenderer->beginRendering();
     pApplicat->draw();
-
+    pApplicat->drawUI();       // <-- внутри beginRendering/endRendering
     pRenderer->endRendering();
-
+    
     pRenderer->endFrame();
+}
 
-    //pRenderer->device().waitIdle();
+void Engine::HandleResize(int width, int height) const
+{
+    LOGI("Engine: HandleResize %dx%d", width, height);
 }

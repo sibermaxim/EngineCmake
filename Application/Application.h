@@ -52,7 +52,10 @@ private:
     vk::raii::DescriptorPool            m_descriptorPool = nullptr;
     std::vector<vk::raii::DescriptorSet> m_descriptorSets;
 
+    VkDescriptorPool m_imguiDescriptorPool = VK_NULL_HANDLE;
 
+    void initImGui();
+    
     void createVertexBuffer();
     void createIndexBuffer();
     void createTexture();
@@ -61,6 +64,8 @@ private:
     void createPipeline();
     void createDescriptorPool();
     void createDescriptorSets();
+
+    bool showDemo = true;
 
     static std::vector<char> readFile(const std::string& filename);
 

@@ -8,6 +8,10 @@
 #include <iostream>
 #include <chrono> 
 
+#include <ImgUtil.h>
+#include <imgui_impl_vulkan.h>
+#include <imgui_impl_glfw.h> 
+
 void MyApplication::init(Renderer* pRender)
 {
  	this->pRenderer = pRender;
@@ -20,6 +24,8 @@ void MyApplication::init(Renderer* pRender)
     createPipeline();
     createDescriptorPool();
     createDescriptorSets();
+
+    initImGui();
 }
 
 void MyApplication::draw()
@@ -53,6 +59,82 @@ void MyApplication::update()
 
 void MyApplication::drawUI()
 {
+    ImGui_ImplGlfw_NewFrame();
+    ImGui_ImplVulkan_NewFrame();
+    ImGui::NewFrame();
+
+    if (showDemo)
+        ImGui::ShowDemoWindow(&showDemo);
+
+    ImGui::Begin("Debug");
+    ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+    ImGui::Text("Frame: %.3f ms", 1000.0f / ImGui::GetIO().Framerate);
+    ImGui::Checkbox("Demo Window", &showDemo);
+    ImGui::End();
+
+    ImGui::Render();
+    ImGui_ImplVulkan_RenderDrawData(
+        ImGui::GetDrawData(),
+        static_cast<VkCommandBuffer>(*pRenderer->currentCommandBuffer()));
+}
+
+void MyApplication::initImGui()
+{
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::StyleColorsDark();
+
+    // Кириллица: подставьте свой TTF (Roboto/Noto/DejaVu)
+//    ImGui::GetIO().Fonts->AddFontFromFileTTF("fonts/Roboto-Regular.ttf");
+
+
+    GLFWwindow* m_window = pRenderer->nativeWindow();
+    ImGui_ImplGlfw_InitForVulkan(m_window, true);
+
+    VkDescriptorPoolSize poolSizes[] = {
+        {VK_DESCRIPTOR_TYPE_SAMPLER, 1000}, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000},
+        {VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000}, {VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1000},
+        {VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER, 1000}, {VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER, 1000},
+        {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1000}, {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1000},
+        {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1000}, {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 1000},
+        {VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 1000} };
+    VkDescriptorPoolCreateInfo pi{};
+    pi.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    pi.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+    pi.maxSets = 1000;
+    pi.poolSizeCount = static_cast<uint32_t>(std::size(poolSizes));
+    pi.pPoolSizes = poolSizes;
+
+    if (vkCreateDescriptorPool(static_cast<VkDevice>(*pRenderer->device()), &pi, nullptr, &m_imguiDescriptorPool) != VK_SUCCESS)
+    {
+        throw std::runtime_error("failed to create ImGui descriptor pool!");
+    }
+
+    static VkFormat colorFmt = static_cast<VkFormat>(pRenderer->swapChainFormat());
+    static VkFormat depthFmt = static_cast<VkFormat>(pRenderer->depthFormat());
+
+    VkPipelineRenderingCreateInfo rci{};
+    rci.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+    rci.colorAttachmentCount = 1;
+    rci.pColorAttachmentFormats = &colorFmt;
+    rci.depthAttachmentFormat = depthFmt;
+
+    ImGui_ImplVulkan_InitInfo info{};
+    info.ApiVersion = VK_API_VERSION_1_3;
+    info.Instance = static_cast<VkInstance>(*pRenderer->instance());
+    info.PhysicalDevice = static_cast<VkPhysicalDevice>(*pRenderer->physicalDevice());
+    info.Device = static_cast<VkDevice>(*pRenderer->device());
+    info.QueueFamily = pRenderer->queueFamily();
+    info.Queue = static_cast<VkQueue>(*pRenderer->queue());
+    info.DescriptorPool = m_imguiDescriptorPool;
+    info.MinImageCount = 2;
+    info.ImageCount = pRenderer->swapChainImageCount();
+    info.UseDynamicRendering = true;
+    info.PipelineInfoMain.PipelineRenderingCreateInfo = rci;
+    info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    info.CheckVkResultFn = [](VkResult r) { if (r != VK_SUCCESS) throw std::runtime_error("ImGui Vulkan error"); };
+
+    ImGui_ImplVulkan_Init(&info);
 }
 
 void MyApplication::createVertexBuffer()

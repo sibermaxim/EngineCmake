@@ -33,4 +33,12 @@ private:
     std::unique_ptr<IApplication> pApplicat;
 
     void Render();
+
+    //кэл беки
+        /**
+     * @brief Handle window resize events.
+     * @param width The new width of the window.
+     * @param height The new height of the window.
+     */
+    void HandleResize(int width, int height) const;
 };

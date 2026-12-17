@@ -7,5 +7,7 @@ target_compile_features(EngineCmake PUBLIC cxx_std_20)
 
 target_link_libraries(EngineCmake PUBLIC glfw Vulkan::Vulkan)
 
+target_link_libraries(EngineCmake PUBLIC imgui)
+
 # ← ЭТОГО НЕ ХВАТАЛО: GLFW должен быть виден при компиляции Platform.cpp/Platform.h
 target_link_libraries(EngineCmake PUBLIC glfw Vulkan::Vulkan glm stb)

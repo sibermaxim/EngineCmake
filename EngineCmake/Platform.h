@@ -55,6 +55,9 @@ public:
 	 */
 	virtual bool ProcessEvents() = 0;
 
+	// Platform.h Ч в базовый класс Platform
+	virtual GLFWwindow* GetNativeWindow() const = 0;
+
 	/**
 	 * @brief Check if the window has been resized.
 	 * @return True if the window has been resized, false otherwise.
@@ -222,6 +225,9 @@ public:
 	 * @return True if the window has been resized, false otherwise.
 	 */
 	bool HasWindowResized() override;
+
+	// Platform.h Ч в DesktopPlatform (public секци€)
+	GLFWwindow* GetNativeWindow() const override { return window; }
 
 	int GetWindowWidth() const override {
 		return width;

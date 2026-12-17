@@ -140,12 +140,26 @@ public:
 
     // ---------- геттеры дл€ Scene ----------
 
+    vk::raii::Instance& instance() { return m_instance; }
+    
     vk::raii::Device& device() { return m_device; }
     vk::raii::PhysicalDevice& physicalDevice() { return m_physicalDevice; }
 
     vk::raii::CommandBuffer& currentCommandBuffer() { return m_commandBuffers[m_currentFrame]; }
     uint32_t currentFrameIndex() const { return m_currentFrame; }
     vk::Extent2D swapChainExtent() const { return m_swapChainExtent; }
+    vk::Format swapChainFormat() const { return m_swapChainSurfaceFormat.format; }
+
+    vk::Format depthFormat() { return m_depthFormat; }
+    vk::raii::Queue queue() { return m_queue; }
+    uint32_t queueFamily() { return m_queueIndex; }
+    
+    uint32_t swapChainImageCount() const {
+        return static_cast<uint32_t>(m_swapChainImages.size());
+    }
+
+    // Renderer.h Ч public
+    GLFWwindow* nativeWindow() const { return platform ? platform->GetNativeWindow() : nullptr; }
     /**
      * @brief Check if the renderer is initialized.
      * @return True if the renderer is initialized, false otherwise.

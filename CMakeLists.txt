@@ -72,6 +72,38 @@ set_target_properties(stb PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${STB_INCLUDE_DIR}"
 )
 
+# === ImGui ===
+set(IMGUI_DIR "${PROJECT_SOURCE_DIR}/../../Library/imgui")
+get_filename_component(IMGUI_DIR "${IMGUI_DIR}" ABSOLUTE)
+message(STATUS "IMGUI_DIR = ${IMGUI_DIR}")
+
+if(NOT EXISTS "${IMGUI_DIR}/imgui.h")
+  message(FATAL_ERROR "imgui.h не найден в ${IMGUI_DIR}")
+endif()
+
+if(NOT EXISTS "${IMGUI_DIR}/backends/imgui_impl_vulkan.h")
+  message(FATAL_ERROR "imgui_impl_vulkan.h не найден в ${IMGUI_DIR}/backends")
+endif()
+
+add_library(imgui STATIC
+    "${IMGUI_DIR}/imgui.cpp"
+    "${IMGUI_DIR}/imgui_draw.cpp"
+    "${IMGUI_DIR}/imgui_widgets.cpp"
+    "${IMGUI_DIR}/imgui_tables.cpp"
+    "${IMGUI_DIR}/imgui_demo.cpp"
+    "${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp"
+    "${IMGUI_DIR}/backends/imgui_impl_glfw.cpp"
+    "${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp"
+)
+
+target_include_directories(imgui PUBLIC
+    "${IMGUI_DIR}"
+    "${IMGUI_DIR}/backends"
+    "${IMGUI_DIR}/misc/cpp"
+)
+
+target_link_libraries(imgui PUBLIC Vulkan::Vulkan glfw)
+
 # === Подпроект-движок ===
 add_subdirectory(EngineCmake)
 
